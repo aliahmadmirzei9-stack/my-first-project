@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مترجم سه‌زبانه</title>
+<style>
+body {
+  font-family: Tahoma, sans-serif;
+  background: #101827;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+.box {
+  max-width: 500px;
+  margin: auto;
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 15px;
+}
+select, textarea, button {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+textarea {
+  height: 130px;
+  direction: auto;
+}
+button {
+  background: #2563eb;
+  color: white;
+  font-weight: bold;
+}
+#result {
+  background: #334155;
+  padding: 15px;
+  min-height: 60px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🌍 مترجم سه‌زبانه</h2>
+<p>فارسی | English | Русский</p>
+
+<select id="from">
+<option value="fa">فارسی</option>
+<option value="en">English</option>
+<option value="ru">Русский</option>
+</select>
+
+<select id="to">
+<option value="ru">روسی</option>
+<option value="fa">فارسی</option>
+<option value="en">انگلیسی</option>
+</select>
+
+<textarea id="input" placeholder="متن خود را بنویسید..."></textarea>
+
+<button onclick="translateText()">ترجمه کن 🌐</button>
+
+<h3>نتیجه ترجمه:</h3>
+<div id="result">ترجمه اینجا نمایش داده می‌شود</div>
+</div>
+
+<script>
+async function translateText() {
+  const text = document.getElementById("input").value.trim();
+  const from = document.getElementById("from").value;
+  const to = document.getElementById("to").value;
+  const result = document.getElementById("result");
+
+  if (!text) {
+    result.innerText = "لطفاً ابتدا متن وارد کنید.";
+    return;
+  }
+
+  if (from === to) {
+    result.innerText = text;
+    return;
+  }
+
+  result.innerText = "در حال ترجمه...";
+
+  try {
+    const url =
+      "https://api.mymemory.translated.net/get?q=" +
+      encodeURIComponent(text) +
+      "&langpair=" + from + "|" + to;
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (data.responseStatus === 200) {
+      result.innerText = data.responseData.translatedText;
+    } else {
+      result.innerText = "ترجمه انجام نشد. دوباره تلاش کنید.";
+    }
+  } catch (error) {
+    result.innerText = "خطا در اتصال به سرویس ترجمه.";
+  }
+}
+</script>
+</body>
+</html>
